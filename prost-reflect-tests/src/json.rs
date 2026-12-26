@@ -486,6 +486,34 @@ fn deserialize_scalars() {
 }
 
 #[test]
+fn float_wrapper_extrema() {
+    for (value, expected) in [
+        (f32::INFINITY, "Infinity"),
+        (f32::NEG_INFINITY, "-Infinity"),
+        (f32::NAN, "NaN"),
+    ] {
+        let message = WellKnownTypes {
+            float: Some(value),
+            double: Some(value.into()),
+            ..Default::default()
+        };
+
+        let json = to_json(&message);
+        assert_eq!(json, json!({ "float": expected, "double": expected }));
+
+        let read: WellKnownTypes = from_json(json, "test.WellKnownTypes");
+        assert_eq!(
+            read.float.unwrap().total_cmp(&value),
+            std::cmp::Ordering::Equal
+        );
+        assert_eq!(
+            read.double.unwrap().total_cmp(&value.into()),
+            std::cmp::Ordering::Equal
+        );
+    }
+}
+
+#[test]
 fn deserialize_scalars_float_extrema() {
     let inf: Scalars = from_json(
         json!({
