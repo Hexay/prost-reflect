@@ -486,6 +486,23 @@ fn deserialize_scalars() {
 }
 
 #[test]
+fn roundtrip_float_max() {
+    for float in [f32::MAX, f32::MIN] {
+        let message = Scalars {
+            float,
+            ..Default::default()
+        };
+        let json = to_json_string_with_options(&message, &Default::default());
+        let read: Scalars =
+            from_json_string_with_options(&json, "test.Scalars", &Default::default());
+        assert_eq!(read.float, float);
+    }
+
+    let too_large = r#"{"float":3.5e38}"#;
+    try_from_json_string_with_options(too_large, "test.Scalars", &Default::default()).unwrap_err();
+}
+
+#[test]
 fn deserialize_scalars_float_extrema() {
     let inf: Scalars = from_json(
         json!({

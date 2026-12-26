@@ -213,10 +213,12 @@ impl Visitor<'_> for FloatVisitor {
     where
         E: Error,
     {
-        if v < (f32::MIN as f64) || v > (f32::MAX as f64) {
+        // The shortest text for `f32::MAX` is slightly larger than it, so round first.
+        let value = v as f32;
+        if value.is_infinite() && v.is_finite() {
             Err(Error::custom("float value out of range"))
         } else {
-            Ok(v as f32)
+            Ok(value)
         }
     }
 
